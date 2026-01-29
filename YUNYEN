@@ -1,0 +1,105 @@
+local ScreenGui = Instance.new("ScreenGui", game:GetService("CoreGui"))
+local Main = Instance.new("Frame", ScreenGui)
+Main.Size, Main.Position = UDim2.new(0, 350, 0, 420), UDim2.new(0.5, -175, 0.3, 0)
+Main.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+Main.Active, Main.Draggable = true, true
+Instance.new("UICorner", Main)
+
+local function CreateBtn(name, pos, clbk, isToggle)
+    local active = false
+    local b = Instance.new("TextButton", Main)
+    b.Size, b.Position = UDim2.new(0, 310, 0, 45), UDim2.new(0, 20, 0, pos)
+    b.Text, b.BackgroundColor3 = name, Color3.fromRGB(35, 35, 35)
+    b.TextColor3, b.Font = Color3.new(1, 1, 1), Enum.Font.GothamBold
+    Instance.new("UICorner", b)
+    b.MouseButton1Click:Connect(function()
+        if isToggle then
+            active = not active
+            b.BackgroundColor3 = active and Color3.fromRGB(0, 150, 0) or Color3.fromRGB(35, 35, 35)
+            clbk(active)
+        else
+            clbk()
+        end
+    end)
+end
+
+-- 1. خيار النوكليب
+local noclip = false
+CreateBtn("NOCLIP (WALL HACK)", 60, function(s)
+    noclip = s
+    game:GetService("RunService").Stepped:Connect(function()
+        if noclip and game.Players.LocalPlayer.Character then
+            for _, v in pairs(game.Players.LocalPlayer.Character:GetDescendants()) do
+                if v:IsA("BasePart") then v.CanCollide = false end
+            end
+        end
+    end)
+end, true)
+
+-- 2. خيار القفز اللانهائي
+local infJ = false
+CreateBtn("INFINITE JUMP", 115, function(s)
+    infJ = s
+    game:GetService("UserInputService").JumpRequest:Connect(function()
+        if infJ then game.Players.LocalPlayer.Character.Humanoid:ChangeState("Jumping") end
+    end)
+end, true)
+
+-- 3. خيار كشف الوحش (WORM ESP)
+local espEnabled = false
+local createdHighlights = {} 
+
+local function cleanupESP()
+    for _, highlight in pairs(createdHighlights) do
+        if highlight and highlight.Parent then
+            highlight:Destroy()
+        end
+    end
+    createdHighlights = {} 
+end
+
+CreateBtn("ESP MONSTER", 170, function(s)
+    espEnabled = s
+    if espEnabled then
+        task.spawn(function()
+            while espEnabled do
+                for _, v in pairs(workspace:GetDescendants()) do
+                    if (v.Name:lower():find("worm") or v.Name:lower():find("monster") or v.Name:lower():find("npc")) and v:IsA("Model") and v.Name ~= game.Players.LocalPlayer.Name then
+                        if not v:FindFirstChildOfClass("Highlight") then
+                            local h = Instance.new("Highlight", v)
+                            h.FillColor = Color3.new(1, 0, 0)
+                            table.insert(createdHighlights, h) 
+                        end
+                    end
+                end
+                task.wait(1)
+            end
+            cleanupESP() 
+        end)
+    else
+        cleanupESP()
+    end
+end, true)
+
+-- 4. خيار GET BLACK HOLE SLAP (السحب المضمون بالاسم الدقيق)
+CreateBtn("GET BLACK HOLE SLAP", 240, function()
+    local p = game.Players.LocalPlayer
+    for _, v in pairs(game:GetDescendants()) do
+        if v.Name == "Black Hole Slap" and v:IsA("Tool") then
+            v:Clone().Parent = p.Backpack
+            print("BLACK HOLE SLAP acquired!")
+            break
+        end
+    end
+end, false)
+
+CreateBtn("CLOSE MENU", 340, function() ScreenGui:Destroy() end, false)
+
+-- تحديث عنوان القائمة الرئيسية ليعكس YUNYEN
+local Title = Instance.new("TextLabel", Main)
+Title.Size, Title.Text = UDim2.new(1, 0, 0, 45), "  YUNYEN | WORM TOWER"
+Title.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+Title.TextColor3, Title.Font = Color3.fromRGB(255, 50, 50), Enum.Font.GothamBold
+Title.TextXAlignment = Enum.TextXAlignment.Left
+
+
